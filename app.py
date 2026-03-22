@@ -46,6 +46,13 @@ st.markdown("""
     [data-testid="stMetricLabel"] label {
         color: #FFFFFF !important;
     }
+    /* Force high-contrast text inside info / warning / error / success boxes */
+    div[data-testid="stAlert"] p,
+    div[data-testid="stAlert"] span,
+    div[data-testid="stAlert"] a,
+    .stAlert p, .stAlert span {
+        color: #F8F9FA !important;
+    }
     /* Link styling */
     a {
         color: #00F0FF !important;
