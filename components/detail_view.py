@@ -79,10 +79,10 @@ def render_detail_view(ticker):
         st.metric("P/E Ratio", pe_str)
         
     with r2_c2:
-        st.metric("52-Week High", f"${info.get('fiftyTwoWeekHigh', 'N/A')}")
+        st.metric("52-Week Low", f"${info.get('fiftyTwoWeekLow', 'N/A')}")
         
     with r2_c3:
-        st.metric("52-Week Low", f"${info.get('fiftyTwoWeekLow', 'N/A')}")
+        st.metric("52-Week High", f"${info.get('fiftyTwoWeekHigh', 'N/A')}")
         
     st.divider()
     
@@ -127,17 +127,18 @@ def render_detail_view(ticker):
     
     # Interactive Chart for the last 30 days
     if hist is not None and not hist.empty:
-        st.subheader("30-Day Price History")
+        st.subheader("Interactive Price History")
         fig = go.Figure()
         
-        fig.add_trace(go.Scatter(
+        fig.add_trace(go.Candlestick(
             x=hist['Date'], 
-            y=hist['Close'], 
-            mode='lines', 
-            name='Close Price',
-            line=dict(color='#00F0FF', width=2),
-            fill='tozeroy',
-            fillcolor='rgba(0, 240, 255, 0.1)'
+            open=hist['Open'],
+            high=hist['High'],
+            low=hist['Low'],
+            close=hist['Close'],
+            name='Daily Price',
+            increasing_line_color='#00FF00',
+            decreasing_line_color='#FF4B4B'
         ))
         
         fig.update_layout(
@@ -145,10 +146,25 @@ def render_detail_view(ticker):
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
             margin=dict(l=0, r=0, t=10, b=0),
-            height=400,
-            xaxis=dict(showgrid=False),
+            height=500,
+            xaxis=dict(
+                showgrid=False,
+                rangeslider_visible=True,
+                rangeselector=dict(
+                    buttons=list([
+                        dict(count=7, label="1w", step="day", stepmode="backward"),
+                        dict(count=1, label="1m", step="month", stepmode="backward"),
+                        dict(count=3, label="3m", step="month", stepmode="backward"),
+                        dict(count=6, label="6m", step="month", stepmode="backward"),
+                        dict(count=1, label="YTD", step="year", stepmode="todate"),
+                        dict(step="all", label="1y")
+                    ]),
+                    bgcolor="#1E2129",
+                    activecolor="#2B2F3A"
+                )
+            ),
             yaxis=dict(showgrid=True, gridcolor='rgba(255,255,255,0.1)')
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, use_container_width=True, theme="streamlit")
     else:
         st.warning("Historical daily chart data is unavailable for this equity.")

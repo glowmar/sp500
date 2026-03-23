@@ -81,7 +81,7 @@ def get_daily_time_series(ticker: str):
         return None
     try:
         t = yf.Ticker(ticker)
-        hist = t.history(period="1mo")
+        hist = t.history(period="1y")
         if hist.empty:
             return None
             
